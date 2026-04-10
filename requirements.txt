@@ -1,0 +1,19 @@
+# Core dependencies
+numpy>=1.24.0
+python-dotenv>=1.0.0
+
+# For real Whisper transcription (optional — mock works without these)
+openai>=1.14.0
+
+# For reading audio files (optional — only needed for --source=file)
+soundfile>=0.12.1
+
+# For microphone capture (optional — only needed for --source=mic)
+# pyaudio>=0.2.13
+
+# For local Whisper model (optional — only needed when WHISPER_BACKEND=local)
+# openai-whisper>=20231117
+
+# For testing
+pytest>=7.4.0
+pytest-asyncio>=0.23.0

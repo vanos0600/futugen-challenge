@@ -1,0 +1,57 @@
+version: "3.9"
+
+# Bonus task: Docker Compose setup with shared Redis queue
+#
+# Services:
+#   - redis          → message queue between whisper and classifier
+#   - whisper        → runs Module 1 + 2, pushes records to Redis
+#   - classifier     → reads records from Redis, runs Module 3
+#
+# Usage:
+#   cp .env.example .env
+#   # Fill in OPENAI_API_KEY if you want real transcription
+#   docker-compose up
+
+services:
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  whisper:
+    build: .
+    command: python main.py --source mock --chunks 10
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - WHISPER_BACKEND=${WHISPER_BACKEND:-mock}
+      - WHISPER_MODEL=${WHISPER_MODEL:-base}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./output:/app/output
+
+  classifier:
+    build: .
+    command: python main.py --source mock --chunks 10
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - CLASSIFIER_BACKEND=${CLASSIFIER_BACKEND:-auto}
+      - CLASSIFIER_MODEL=${CLASSIFIER_MODEL:-gpt-4o-mini}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+      whisper:
+        condition: service_started
+    volumes:
+      - ./output:/app/output

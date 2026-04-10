@@ -1,0 +1,19 @@
+{
+  "session_id": "session-cf0527a6",
+  "classification": "private",
+  "confidence": 0.9,
+  "topics": [
+    "agenda",
+    "implementace",
+    "rozpočet"
+  ],
+  "privacy_signals": [
+    "osobní jméno (Náš, The, Potřebujeme)",
+    "důvěrné"
+  ],
+  "dominant_topic": "agenda",
+  "sentiment": "positive",
+  "participants_count": 1,
+  "total_duration_s": 12.8,
+  "model_used": "heuristic-keywords"
+}
